@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>东职专属 DZTI 测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text",
+                "Helvetica Neue", Helvetica, Arial, "PingFang SC", sans-serif;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+            min-height: 100vh;
+            color: #1D1D1F;
+            line-height: 1.47059;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .gradient-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(30, 136, 217, 0.08) 0%, rgba(30, 136, 217, 0.02) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 60px 24px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        h1 {
+            font-size: 40px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #1E88D9 0%, #0D5A8F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 19px;
+            color: #86868B;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04),
+                0 2px 8px rgba(0, 0, 0, 0.02);
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 48px rgba(30, 136, 217, 0.08),
+                0 4px 16px rgba(0, 0, 0, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .question-number {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1E88D9;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #1D1D1F;
+            margin-bottom: 28px;
+            letter-spacing: -0.021em;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 18px 22px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid rgba(230, 230, 235, 0.6);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(30, 136, 217, 0.08), rgba(30, 136, 217, 0.02));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: rgba(30, 136, 217, 0.4);
+            transform: scale(1.01);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #1E88D9, #2D98E4);
+            border-color: #1E88D9;
+            box-shadow: 0 4px 16px rgba(30, 136, 217, 0.3);
+            transform: scale(1.02);
+        }
+
+        .option.selected::before {
+            opacity: 1;
+        }
+
+        .option.selected .option-text,
+        .option.selected .option-letter {
+            color: white;
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(30, 136, 217, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: #1E88D9;
+            margin-right: 16px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            border: 1.5px solid rgba(30, 136, 217, 0.2);
+        }
+
+        .option.selected .option-letter {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #1D1D1F;
+            font-weight: 450;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px 32px;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E88D9 0%, #0D5A8F 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(30, 136, 217, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(30, 136, 217, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(30, 136, 217, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.6);
+            color: #1E88D9;
+            border: 1.5px solid rgba(30, 136, 217, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 136, 217, 0.08);
+            border-color: #1E88D9;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #86868B;
+            border: 1px solid rgba(30, 136, 217, 0.2);
+            font-size: 14px;
+            padding: 10px 20px;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(30, 136, 217, 0.05);
+            border-color: rgba(30, 136, 217, 0.4);
+            opacity: 1;
+            color: #1E88D9;
+        }
+
+        .btn-ghost:active {
+            transform: translateY(1px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .btn-ghost {
+                border-color: rgba(255, 255, 255, 0.15);
+                color: #98989D;
+            }
+            .btn-ghost:hover {
+                background: rgba(255, 255, 255, 0.05);
+                border-color: rgba(30, 136, 217, 0.4);
+                color: #4FA8E8;
+            }
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .progress-container {
+            margin: 24px 0;
+            height: 6px;
+            background: rgba(30, 136, 217, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1E88D9, #4FA8E8);
+            border-radius: 3px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 12px rgba(30, 136, 217, 0.3);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 13px;
+            color: #86868B;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(30, 136, 217, 0.08), rgba(30, 136, 217, 0.02));
+            border: 1.5px solid rgba(30, 136, 217, 0.2);
+            text-align: center;
+            padding: 40px 32px;
+        }
+
+        .result-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 24px;
+            object-fit: cover;
+            margin: 0 auto 24px;
+            box-shadow: 0 12px 48px rgba(30, 136, 217, 0.2);
+            border: 4px solid white;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result-image:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #86868B;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .result-type {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1E88D9 0%, #0D5A8F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            letter-spacing: -0.021em;
+        }
+
+        .result-desc {
+            font-size: 17px;
+            color: #3A3A3C;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .welcome-card {
+            text-align: center;
+            padding: 48px 32px;
+        }
+
+        .welcome-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1D1D1F;
+            margin-bottom: 12px;
+            letter-spacing: -0.021em;
+        }
+
+        .welcome-text {
+            font-size: 17px;
+            color: #86868B;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 32px 24px;
+            color: #86868B;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .scale-in { animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .container { padding: 40px 20px 30px; }
+            h1 { font-size: 32px; }
+            .subtitle { font-size: 17px; }
+            .question-text { font-size: 20px; }
+            .result-type { font-size: 26px; }
+            .card { padding: 24px 20px; }
+            .option { padding: 16px 18px; }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body { background: linear-gradient(180deg, #000000 0%, #1C1C1E 100%); }
+            .gradient-header { background: linear-gradient(180deg, rgba(30,136,217,0.15) 0%, rgba(30,136,217,0.05) 50%, transparent 100%); }
+            .card { background: rgba(30, 30, 32, 0.6); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+            h1, .question-text, .option-text, .welcome-title { color: #F5F5F7; }
+            .subtitle, .progress-text, .result-desc, .footer { color: #98989D; }
+            .option { background: rgba(44, 44, 46, 0.6); border-color: rgba(255, 255, 255, 0.1); }
+            .option:hover { background: rgba(44, 44, 46, 0.9); }
+            .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #1E88D9; }
+            .result-card { background: linear-gradient(135deg, rgba(30,136,217,0.15), rgba(30,136,217,0.05)); border-color: rgba(30, 136, 217, 0.3); }
+            .result-image { border-color: #1C1C1E; }
+        }
+
+        /* ========== 人格类型模态框样式 ========== */
+        .modal {
+            position: fixed; inset: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            position: relative; background: white; border-radius: 24px;
+            max-width: 720px; width: 100%; max-height: 90vh; overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+            animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 24px 28px; border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            background: linear-gradient(135deg, rgba(30,136,217,0.05), transparent);
+        }
+        .modal-header h2 {
+            font-size: 24px; font-weight: 700; color: #1D1D1F; margin: 0;
+            background: linear-gradient(135deg, #1E88D9, #0D5A8F);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .modal-close {
+            width: 36px; height: 36px; border-radius: 10px; border: none;
+            background: rgba(0, 0, 0, 0.05); font-size: 24px; line-height: 1;
+            cursor: pointer; color: #86868B; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .modal-close:hover { background: rgba(0, 0, 0, 0.1); color: #1D1D1F; transform: rotate(90deg); }
+        .modal-body { padding: 28px; overflow-y: auto; max-height: calc(90vh - 80px); }
+
+        .types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+        .type-card {
+            position: relative; border-radius: 16px; overflow: hidden; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 3px solid rgba(30, 136, 217, 0.15); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .type-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(30,136,217,0.4), rgba(30,136,217,0.1));
+            opacity: 0; transition: opacity 0.3s ease; z-index: 1;
+        }
+        .type-card:hover {
+            transform: translateY(-4px) scale(1.05);
+            border-color: rgba(30, 136, 217, 0.5); box-shadow: 0 12px 32px rgba(30, 136, 217, 0.25);
+        }
+        .type-card:hover::before { opacity: 1; }
+        .type-card-image {
+            width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+            transition: transform 0.3s ease;
+        }
+        .type-card:hover .type-card-image { transform: scale(1.1); }
+
+        .type-detail { text-align: center; }
+        .type-detail-image {
+            width: 220px; height: 220px; border-radius: 24px; object-fit: cover;
+            margin: 0 auto 24px; border: 5px solid white;
+            box-shadow: 0 16px 48px rgba(30, 136, 217, 0.25);
+        }
+        .type-detail-name {
+            font-size: 32px; font-weight: 700;
+            background: linear-gradient(135deg, #1E88D9, #0D5A8F);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin: 0 0 16px; letter-spacing: -0.021em;
+        }
+        .type-detail-desc { font-size: 17px; color: #3A3A3C; line-height: 1.6; margin: 0; padding: 0 20px; }
+
+        @media (prefers-color-scheme: dark) {
+            .modal-content { background: rgba(30, 30, 32, 0.95); }
+            .modal-header { border-bottom-color: rgba(255, 255, 255, 0.1); }
+            .modal-header h2 { color: #F5F5F7; }
+            .modal-close { background: rgba(255, 255, 255, 0.1); color: #98989D; }
+            .modal-close:hover { background: rgba(255, 255, 255, 0.2); color: #F5F5F7; }
+            .type-card { border-color: rgba(30, 136, 217, 0.3); }
+            .type-card-image { border-color: #1C1C1E; }
+            .type-detail-desc { color: #98989D; }
+        }
+        @media (max-width: 640px) {
+            .types-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .type-card { border-radius: 12px; }
+            .modal-header h2 { font-size: 20px; }
+            .type-detail-image { width: 160px; height: 160px; }
+            .type-detail-name { font-size: 24px; }
+            .type-detail-desc { font-size: 15px; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-header"></div>
+    <div class="container">
+        <!-- 开始界面 -->
+        <div id="start-screen" class="fade-in">
+            <div class="card welcome-card">
+                <span class="welcome-icon">🧠</span>
+                <div class="welcome-title">东职专属 DZTI 测试</div>
+                <div class="welcome-text">
+                    探索你的内在属性，发现独特的自己<br>
+                    只需 7 道题，解锁你的专属人格类型
+                </div>
+                <button class="btn btn-primary" id="start-btn" style="max-width: 280px; margin: 0 auto; display: block;">开始测试</button>
+                <button class="btn btn-ghost" id="view-all-types-btn" style="max-width: 200px; margin: 16px auto 0; display: block; font-size: 14px; padding: 10px 20px; opacity: 0.7;">查看所有人格</button>
+            </div>
+        </div>
+
+        <!-- 答题界面 -->
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-container"><div class="progress-bar" id="progress-bar" style="width: 0%"></div></div>
+            <div class="progress-text" id="progress-text">0 / 7</div>
+            <div class="card scale-in">
+                <div class="question-number" id="question-number">问题 1</div>
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <div class="button-group" id="nav-buttons">
+                <button class="btn btn-secondary" id="prev-btn" disabled>上一题</button>
+                <button class="btn btn-primary" id="next-btn">下一题</button>
+            </div>
+            <button class="btn btn-primary hidden" id="submit-btn" style="margin-top: 12px;">查看结果 ✨</button>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="result-screen" class="hidden">
+            <div class="card result-card scale-in">
+                <img id="result-image" class="result-image" src="" alt="结果" style="display: none;">
+                <div class="result-label">你的类型是</div>
+                <div class="result-type" id="result-type"></div>
+                <div class="result-desc" id="result-desc"></div>
+            </div>
+            <button class="btn btn-primary" id="restart-btn" style="max-width: 280px; margin: 20px auto 0; display: block;">重新测试 🔄</button>
+            <button class="btn btn-ghost" id="result-view-types-btn" style="max-width: 200px; margin: 24px auto 0; display: block; font-size: 14px; padding: 10px 20px; opacity: 0.7;">查看所有人格</button>
+            <div class="footer">DZTI 只是一个小小的标签<br>你的努力、热爱与坚持<br>远比任何类型都更加耀眼 ✨</div>
+        </div>
+
+        <!-- 人格模态框 -->
+        <div id="types-modal" class="modal hidden">
+            <div class="modal-overlay" id="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header"><h2>所有 DZTI 人格类型</h2><button class="modal-close" id="modal-close-btn">×</button></div>
+                <div class="modal-body"><div class="types-grid" id="types-grid"></div></div>
+            </div>
+        </div>
+        <div id="detail-modal" class="modal hidden">
+            <div class="modal-overlay" id="detail-overlay"></div>
+            <div class="modal-content modal-detail">
+                <div class="modal-header"><h2>人格详情</h2><button class="modal-close" id="detail-close-btn">×</button></div>
+                <div class="modal-body"><div class="type-detail" id="type-detail"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const QUESTIONS = [
+                { text: "小组作业分组时，你通常的做法是：", options: ["拿出自己的零食分享，边吃边聊分工", "负责想创意、做 PPT 美化", "主动当组长，盯紧 DDL", "默默把最难的技术部分揽下来"] },
+                { text: "考试前一周，你的复习模式是：", options: ["提前一个月按计划复习，现在很稳", "靠老师划的重点和学长笔记高效突击", "拉着同学组队复习，互相帮助", "不擅长背书，但实操考试能拿高分"] },
+                { text: "周末早晨，你一般是什么状态：", options: ["昨晚社团活动太嗨，现在补觉", "刚睡醒，先刷会儿美食视频", "已经起床跑步或去图书馆了", "根据自己的其他兴趣爱好，学一门新技能"] },
+                { text: "社团或班级团建时，你通常扮演什么角色：", options: ["后勤担当，买物资、记账", "策划者，想新奇的点子", "气氛组，负责热场、带游戏", "技术支援，调音响、剪视频"] },
+                { text: "和室友发生小矛盾，你更倾向于怎么解决：", options: ["写小纸条或发微信，温和表达", "买点零食或奶茶，轻松化解", "主动找对方散步或打球，聊开", "直接定个寝室公约，避免再发生"] },
+                { text: "学校发布比赛或企业宣讲会，你的反应是：", options: ["先看是否符合自己的兴趣和能力，再决定参与", "叫上不同专业的朋友跨学科合作", "迅速组队，并做详细的备赛计划", "关注技术实现细节，主动尝试操作"] },
+                { text: "提到学校周边美食，你通常会：", options: ["熟悉大部分窗口，能推荐最佳搭配", "经常探店，分享攻略给朋友", "知道几家热门的，喊上好朋友一起去吃", "记不清，看见哪家想吃就去吃"] },
+            ];
+
+            const SCORE_MAP = Array(7).fill([1, 2, 3, 4]);
+
+            const RESULT_MAP = [
+                { min: 22, max: 28, type: "SKIL-L · 六边形战士", desc: "小组作业里你承包海报、视频、数据图表；实训课上你动手能力突出。你不喜欢空谈，更相信技术和实操。", image: "SKIL_L.jpg" },
+                { min: 19, max: 21, type: "EARL-Y · 自律行动派", desc: "你是小组作业的领头人，是奖学金名单上的熟面孔，是运动世界跑满额的人。你习惯提前计划，对自己的时间有很强的掌控感。", image: "EARL_Y.jpg" },
+                { min: 16, max: 18, type: "SUNN-Y · 满格小太阳", desc: "你是班级里的开心果、社团里的活力源，是那个愿意给予他人夸奖的'小太阳'。团建时你主动带游戏，朋友低落时你愿意倾听。", image: "SUNN_Y.jpg" },
+                { min: 13, max: 15, type: "CHEC-K · 靠谱天花板", desc: "你是班干部、课代表、组长不二人选。做事有条理，重视规则和截止时间。老师或同学交给你的事情，基本不会出错。", image: "CHEC_K.jpg" },
+                { min: 10, max: 12, type: "IDEA · 创意合伙人", desc: "小组作业里你负责头脑风暴，比赛项目中你提供新颖角度。你可能不是最勤奋的，但常常是最有灵气的。", image: "IDEA.jpg" },
+                { min: 7, max: 9, type: "TAST-E · 美食品鉴家", desc: "你熟悉学校周边所有美食窗口，知道哪家奶茶三分糖最好喝。你通过美食连接朋友，也乐于分享探店攻略。", image: "TAST_E.jpg" },
+                { min: 1, max: 6, type: "WARM · 情绪补给站", desc: "你是室友的情感树洞，也是同学眼中的温柔担当。宿舍关系因为你的存在而融洽。", image: "WARM.jpg" }
+            ];
+
+            let currentIndex = 0;
+            let answers = new Array(QUESTIONS.length).fill(-1);
+            
+            // 🔧 新增：选项打乱顺序（分值跟随选项内容）
+            let optionOrders = [];
+            
+            // 🔧 Fisher-Yates 洗牌算法
+            function shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+            
+            // 🔧 为每个题目生成随机选项顺序（只生成一次）
+            function generateOptionOrders() {
+                if (optionOrders.length === 0) {
+                    for (let i = 0; i < QUESTIONS.length; i++) {
+                        optionOrders.push(shuffleArray([0, 1, 2, 3]));
+                    }
+                }
+            }
+
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const resultScreen = document.getElementById('result-screen');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const questionNumber = document.getElementById('question-number');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const navButtons = document.getElementById('nav-buttons');
+
+            function resetQuiz() {
+                currentIndex = 0;
+                answers = new Array(QUESTIONS.length).fill(-1);
+                progressBar.style.width = '0%';
+                progressText.textContent = '0 / ' + QUESTIONS.length;
+                navButtons.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                nextBtn.textContent = '下一题';
+                prevBtn.disabled = true;
+            }
+
+            // ========== 查看所有人格功能 ==========
+            const typesModal = document.getElementById('types-modal');
+            const detailModal = document.getElementById('detail-modal');
+            const typesGrid = document.getElementById('types-grid');
+            const typeDetail = document.getElementById('type-detail');
+            const viewAllTypesBtn = document.getElementById('view-all-types-btn');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const detailCloseBtn = document.getElementById('detail-close-btn');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const detailOverlay = document.getElementById('detail-overlay');
+
+            function renderAllTypes() {
+                typesGrid.innerHTML = '';
+                RESULT_MAP.forEach((type) => {
+                    const card = document.createElement('div');
+                    card.className = 'type-card';
+                    card.innerHTML = `<img src="${type.image}" alt="${type.type}" class="type-card-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%231E88D9%22 width=%22200%22 height=%22200%22/%3E%3Ctext fill=%22white%22 font-size=%2224%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3E${type.type.split('·')[0]}%3C/text%3E%3C/svg%3E'">`;
+                    card.addEventListener('click', () => showTypeDetail(type));
+                    typesGrid.appendChild(card);
+                });
+            }
+
+            function showTypeDetail(type) {
+                typeDetail.innerHTML = `<img src="${type.image}" alt="${type.type}" class="type-detail-image" onerror="this.style.display='none'"><h3 class="type-detail-name">${type.type}</h3><p class="type-detail-desc">${type.desc}</p>`;
+                typesModal.classList.add('hidden');
+                detailModal.classList.remove('hidden');
+            }
+
+            function openTypesModal() {
+                renderAllTypes();
+                typesModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeTypesModal() {
+                typesModal.classList.add('hidden');
+                detailModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            if (viewAllTypesBtn) viewAllTypesBtn.addEventListener('click', openTypesModal);
+            modalCloseBtn.addEventListener('click', closeTypesModal);
+            detailCloseBtn.addEventListener('click', closeTypesModal);
+            modalOverlay.addEventListener('click', closeTypesModal);
+            detailOverlay.addEventListener('click', closeTypesModal);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !typesModal.classList.contains('hidden')) closeTypesModal(); });
+
+            // 🔧 新增：结果页"查看所有人格"按钮
+            const resultViewTypesBtn = document.getElementById('result-view-types-btn');
+            if (resultViewTypesBtn) resultViewTypesBtn.addEventListener('click', openTypesModal);
+
+            function updateProgress() {
+                const progress = ((currentIndex + 1) / QUESTIONS.length) * 100;
+                progressBar.style.width = progress + '%';
+                progressText.textContent = `${currentIndex + 1} / ${QUESTIONS.length}`;
+                questionNumber.textContent = `问题 ${currentIndex + 1}`;
+            }
+
+            function checkAllAnswered() { return answers.every(a => a !== -1); }
+
+            function renderQuestion() {
+                const q = QUESTIONS[currentIndex];
+                const order = optionOrders[currentIndex];  // 🔧 获取当前题目的选项打乱顺序
+                questionText.textContent = q.text;
+                optionsContainer.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                
+                order.forEach((originalIdx, displayIdx) => {
+                    const option = document.createElement('div');
+                    option.className = 'option' + (answers[currentIndex] === originalIdx ? ' selected' : '');
+                    option.innerHTML = `<div class="option-letter">${letters[displayIdx]}</div><div class="option-text">${q.options[originalIdx]}</div>`;
+                    option.addEventListener('click', () => {
+                        answers[currentIndex] = originalIdx;  // 🔧 记录原始索引（用于计分）
+                        renderQuestion();
+                        updateProgress();
+                        updateButtonVisibility();
+                    });
+                    optionsContainer.appendChild(option);
+                });
+                updateProgress();
+                updateButtonVisibility();
+            }
+
+            function updateButtonVisibility() {
+                prevBtn.disabled = (currentIndex === 0);
+                if (currentIndex === QUESTIONS.length - 1 && checkAllAnswered()) {
+                    navButtons.classList.add('hidden');
+                    submitBtn.classList.remove('hidden');
+                } else {
+                    navButtons.classList.remove('hidden');
+                    submitBtn.classList.add('hidden');
+                    nextBtn.textContent = (currentIndex === QUESTIONS.length - 1) ? '完成' : '下一题';
+                }
+            }
+
+            function calculateResult() {
+                let total = 0;
+                for (let i = 0; i < answers.length; i++) {
+                    const ans = answers[i];
+                    if (ans !== -1) total += SCORE_MAP[i][ans];  // 🔧 按原始索引计分
+                }
+                return RESULT_MAP.find(r => total >= r.min && total <= r.max) || RESULT_MAP[RESULT_MAP.length - 1];
+            }
+
+            function showResult() {
+                const result = calculateResult();
+                const resultImage = document.getElementById('result-image');
+                const resultType = document.getElementById('result-type');
+                const resultDesc = document.getElementById('result-desc');
+                if (result.image) {
+                    resultImage.src = result.image;
+                    resultImage.style.display = 'block';
+                    resultImage.onload = () => resultImage.classList.add('scale-in');
+                } else {
+                    resultImage.style.display = 'none';
+                }
+                resultType.textContent = result.type;
+                resultDesc.textContent = result.desc;
+                quizScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.getElementById('start-btn').addEventListener('click', () => {
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                resultScreen.classList.add('hidden');
+                resetQuiz();
+                generateOptionOrders();  // 🔧 生成选项打乱顺序（只一次）
+                renderQuestion();
+            });
+
+            prevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } });
+
+            nextBtn.addEventListener('click', () => {
+                if (answers[currentIndex] === -1) return;
+                if (currentIndex < QUESTIONS.length - 1) { currentIndex++; renderQuestion(); }
+                else if (checkAllAnswered()) showResult();
+            });
+
+            submitBtn.addEventListener('click', showResult);
+
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                resultScreen.classList.add('hidden');
+                quizScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+                resetQuiz();
+                // 🔧 重新测试时不重新打乱，保持 optionOrders 不变
+            });
+
+            resetQuiz();
+        })();
+    </script>
+</body>
+</html>
